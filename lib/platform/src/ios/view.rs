@@ -26,7 +26,8 @@
 //! `UIKit`'s caret, selection, handles and loupe for it and takes the
 //! touches that tap, long-press or drag them inside the field's box: the
 //! touches it takes reach the app as canceled pointers, and its edit menu
-//! offers what the document allows. Taps elsewhere and pans everywhere stay
+//! offers what the document allows. Taps elsewhere, those on what the app
+//! shows over the field ([`Event::TouchTextField`]) and pans everywhere stay
 //! the app's.
 //!
 //! Apple Pencil hovering over the view (iPadOS 16.1+ on iPads that sense
@@ -797,7 +798,7 @@ define_class!(
 	unsafe impl UITextInteractionDelegate for StencilView {
 		#[unsafe(method(interactionShouldBegin:atPoint:))]
 		fn text_interaction_should_begin(&self, _interaction: &AnyObject, point: CGPoint) -> bool {
-			self.ivars().document.borrow().writes_at(to_point(point))
+			self.field_takes(to_point(point))
 		}
 	}
 
@@ -806,7 +807,7 @@ define_class!(
 	unsafe impl UIScribbleInteractionDelegate for StencilView {
 		#[unsafe(method(scribbleInteraction:shouldBeginAtLocation:))]
 		fn scribble_should_begin(&self, _interaction: &AnyObject, location: CGPoint) -> bool {
-			self.ivars().document.borrow().writes_at(to_point(location))
+			self.field_takes(to_point(location))
 		}
 	}
 
@@ -1285,6 +1286,14 @@ impl StencilView {
 				self.commit_text(text);
 			}
 		});
+	}
+
+	/// Whether a touch or writing at `at` goes to the focused field: inside
+	/// its box, where the app has nothing over it ([`Event::TouchTextField`];
+	/// not while the app is busy).
+	fn field_takes(&self, at: DVec2) -> bool {
+		let inside = self.ivars().document.borrow().writes_at(at);
+		inside && self.dispatch(Event::TouchTextField { at: at.as_vec2() })
 	}
 
 	/// The text fields in `rect` Apple Pencil may write into, as the app
@@ -2445,11 +2454,9 @@ impl StencilView {
 		match lift {
 			Lift::Tap => self.forget_typed(),
 			Lift::Taken => {
-				let in_field = {
-					let document = self.ivars().document.borrow();
-					document.writes_at(document.press_start())
-				};
-				if in_field && self.ivars().text_interaction.borrow().is_some() {
+				let start = self.ivars().document.borrow().press_start();
+				let interacts = self.ivars().text_interaction.borrow().is_some();
+				if interacts && self.field_takes(start) {
 					self.tapped(kind);
 				}
 			},

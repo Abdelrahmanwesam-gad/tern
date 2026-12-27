@@ -6296,6 +6296,7 @@ fn a_host_text_handle_drag_delivers_select() {
 	app.ui.set_host_text(
 		area,
 		Some(HostText {
+			element: area,
 			text: text.into(),
 			live: false,
 			selection: (0, 5),
@@ -6349,6 +6350,7 @@ fn a_long_press_in_host_text_offers_paste() {
 	app.ui.set_host_text(
 		area,
 		Some(HostText {
+			element:   composer,
 			text:      "hello".into(),
 			live:      false,
 			selection: (5, 5),
@@ -6364,6 +6366,67 @@ fn a_long_press_in_host_text_offers_paste() {
 	assert_eq!(app.ui.focused(), Some(area));
 	let menu = app.ui.input.edit_menu.take().expect("the edit menu");
 	assert!(menu.paste && menu.select_all && !menu.copy && !menu.cut, "{menu:?}");
+}
+
+/// A menu over a composer the app edits itself takes the touches on it: the
+/// host's text interaction leaves them (iOS), and a hold on a row selects no
+/// word of the text beneath (Android). Beside the menu both go to the text.
+#[test]
+fn a_menu_over_host_text_takes_its_touches() {
+	let mut app = app();
+	let body = app.ui.body();
+	let area = el(&mut app, body, Tag::Textarea);
+	let composer = el(&mut app, body, Tag::Div);
+	let menu = el(&mut app, body, Tag::Div);
+	app.ui
+		.set_style(composer, "position:fixed;left:0;top:0;width:110px;height:100px");
+	app.ui
+		.set_style(menu, "position:fixed;left:0;top:0;width:110px;height:50px");
+	for node in [composer, menu] {
+		app.ui
+			.on(node, EventKind::PointerDown, |_: &mut Document, e: &mut Event| e.keep_focus());
+	}
+	app.ui.focus(area);
+	app.ui.update(0.0);
+	app.ui.host.caps.selection_handles = crate::SelectionHandles::Teardrop;
+	let line = |y| FieldLine {
+		rect:     gfx::Rect::new(0.0, y, 110.0, 50.0),
+		vertical: false,
+		stops:    vec![(0, 0.0), (5, 110.0)],
+	};
+	app.ui.set_host_text(
+		area,
+		Some(HostText {
+			element:   composer,
+			text:      "hello".into(),
+			live:      false,
+			selection: (5, 5),
+			frame:     gfx::Rect::new(0.0, 0.0, 110.0, 100.0),
+			caret:     gfx::Rect::new(110.0, 50.0, 2.0, 50.0),
+			lines:     vec![line(50.0)],
+		}),
+	);
+	app.ui
+		.on(area, EventKind::BeforeInput, |doc: &mut Document, _: &mut Event| {
+			push_log(doc, "select")
+		});
+	let (row, text) = (gfx::Vec2::new(20.0, 25.0), gfx::Vec2::new(20.0, 75.0));
+	let mut now = 0.0;
+	for (at, target, selects) in [(row, menu, false), (text, composer, true)] {
+		send(&mut app, touch_down(1, at.x, at.y), Some(target));
+		now += tuning().long_press_ms;
+		app.ui.update(now);
+		app.ui.run_callbacks();
+		send(&mut app, touch_up(1, at.x, at.y), Some(target));
+		assert_eq!(!app.log.is_empty(), selects, "a hold at {at:?}");
+	}
+
+	assert!(!app.ui.host_takes_touch(text), "a host without text interaction takes none");
+	app.ui.host.caps.text_interaction = true;
+	assert!(!app.ui.host_takes_touch(row), "the menu's");
+	assert!(app.ui.host_takes_touch(text), "the text's");
+	app.ui.remove(menu);
+	assert!(app.ui.host_takes_touch(row), "the text's again");
 }
 
 /// Copy with a text field holding the keys but nothing selected in it (a

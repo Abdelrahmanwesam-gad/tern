@@ -96,6 +96,7 @@ versions (`src/changelog.rs`).
 #### iOS & Android
 
 - Tern could run out of memory and close on a phone when the computer had many tabs open
+- On iPhone and iPad, Photo Library, Take Photo and Choose Files in a chat's + menu did nothing once the message field had grown under them
 
 #### macOS
 

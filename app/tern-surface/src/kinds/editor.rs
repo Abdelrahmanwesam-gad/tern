@@ -2079,7 +2079,7 @@ pub fn host_text(ui: &Document, m: &mut Mounted) -> Option<HostText> {
 		},
 		_ => Vec::new(),
 	};
-	Some(HostText { text, live, selection, frame, caret, lines })
+	Some(HostText { element: m.el, text, live, selection, frame, caret, lines })
 }
 
 fn live_completion(before: &str, preceding: Option<char>) -> bool {

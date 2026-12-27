@@ -1542,3 +1542,80 @@ fn closing_a_tab_from_the_phone_drawer_asks_on_screen() {
 		assert_eq!(tabs(&mut session), left, "{answer}");
 	}
 }
+
+/// The + menu rises over the message field once a draft has grown it. Where
+/// the system's own text interaction edits that field (iOS), a tap on a row
+/// is still the row's, however tall the field under it; beside the menu the
+/// field keeps its touches. Each row asks for its picker, and putting that
+/// away keeps the draft and the keys.
+#[test]
+fn the_attach_menu_takes_taps_over_a_field_of_any_height() {
+	let chat =
+		std::fs::read_to_string(checkout::crate_dir().join("goldens/fixtures/omp-chat.jsonl"))
+			.expect("the chat");
+	for (lines, open) in [(0, true), (2, true), (18, true), (18, false)] {
+		let dir = tempfile::tempdir().expect("shots");
+		let mut session = phone(&dir);
+		let draft = vec!["a line of the draft"; lines].join("\n");
+		let held = json!({ "text": draft, "cursor": draft.len() }).to_string();
+		let empty = r#""text":"","cursor":0,"placeholder""#;
+		let features = r#""features":["send"]"#;
+		assert!(chat.contains(empty) && chat.contains(features), "the recording changed");
+		let held = held.trim_start_matches('{').trim_end_matches('}');
+		// An omp of today takes edits, so its field is the host's to edit.
+		let grown = chat
+			.replace(empty, &format!("{held},\"placeholder\""))
+			.replace(features, r#""features":["edit","undo","send"]"#);
+		let path = dir.path().join("chat.jsonl");
+		std::fs::write(&path, grown).expect("write the chat");
+		run(&mut session, &format!("surface-play {:?} until 3", path.to_str().expect("test path")));
+		run(&mut session, r#"feed "goldens/fixtures/paste-events.txt""#);
+		run(&mut session, "wait 300");
+		tap(&mut session, "[data-role='omp.editor']");
+		if open {
+			keyboard_up(&mut session);
+		}
+		let ui = &mut session.app().ui;
+		let mut config = *ui.host_config();
+		config.caps.text_interaction = true;
+		ui.set_host_config(config);
+		run(&mut session, "wait 100");
+		assert!(typing(&mut session), "{lines} lines: the field has the keys");
+
+		for source in ["photos", "camera", "files"] {
+			tap(&mut session, ".sf-attach");
+			let ui = &mut session.app().ui;
+			let input = ui.focused().expect("the field keeps the keys");
+			let host = ui
+				.host_text(input)
+				.expect("the draft is the host's to edit")
+				.clone();
+			assert_eq!(host.text, draft);
+			let rows = ui.query_all(".tn-attach-menu .mi").expect("selector");
+			let at = ["photos", "camera", "files"]
+				.iter()
+				.position(|&s| s == source);
+			let row = ui.rect_now(rows[at.expect("a row")]).raw();
+			let tap = row.center();
+			if lines == 18 {
+				assert!(
+					host.frame.y < tap.y && tap.y < host.frame.bottom(),
+					"{source}: {row:?} lies over the field {:?}",
+					host.frame
+				);
+			}
+			assert!(!ui.host_takes_touch(tap), "{lines} lines, {source}: the tap is the row's");
+			tap_at(&mut session, tap.x, tap.y);
+			let dialogs = session.app().system.dialogs().count();
+			assert_eq!(dialogs, 1, "{lines} lines: {source} asks for its picker");
+			run(&mut session, "dialog cancel");
+			run(&mut session, "wait 100");
+			assert!(typing(&mut session), "{lines} lines, {source}: the keys are back");
+		}
+		let ui = &mut session.app().ui;
+		let input = ui.focused().expect("the field");
+		let host = ui.host_text(input).expect("still hosted").clone();
+		assert_eq!(host.text, draft, "the draft stays");
+		assert!(ui.host_takes_touch(host.frame.center()), "{lines} lines: the bare field's touch");
+	}
+}

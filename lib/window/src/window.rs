@@ -2264,6 +2264,7 @@ impl<D: Doc> DocWindow<D> {
 				host.set_text_fields(&fields);
 				!fields.is_empty()
 			},
+			Event::TouchTextField { at } => self.doc.ui().host_takes_touch(at),
 			Event::FocusTextField { id, at } => convert::text_field_node(self.doc.ui(), id)
 				.is_some_and(|node| self.dispatch(InputEvent::FocusField { node, x: at.x, y: at.y })),
 			// A key a handler holds for the menu bar comes back as

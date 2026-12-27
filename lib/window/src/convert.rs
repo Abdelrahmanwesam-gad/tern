@@ -280,6 +280,7 @@ pub fn translate(event: Event) -> Option<InputEvent> {
 		| Event::AccentColor(_)
 		| Event::DisplaysChanged
 		| Event::FindTextFields { .. }
+		| Event::TouchTextField { .. }
 		| Event::FocusTextField { .. } => return None,
 		_ => return None,
 	})
@@ -327,7 +328,16 @@ mod tests {
 		doc.update(0.0);
 		let (mut old, mut lines) = (None, None);
 		for live in [false, true, false] {
-			doc.set_host_text(field, Some(stencil_ui::HostText { live, ..Default::default() }));
+			let text = stencil_ui::HostText {
+				element: field,
+				text: String::new(),
+				live,
+				selection: (0, 0),
+				frame: gfx::Rect::default(),
+				caret: gfx::Rect::default(),
+				lines: Vec::new(),
+			};
+			doc.set_host_text(field, Some(text));
 			assert!(sync_text_input(&doc, true, &mut old, &mut lines));
 			assert_eq!(old.as_ref().unwrap().field.as_ref().unwrap().live, live);
 		}

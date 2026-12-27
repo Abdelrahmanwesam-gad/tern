@@ -274,6 +274,14 @@ pub enum Event {
 		/// Where the pencil is.
 		rect: Rect,
 	},
+	/// The system's text interaction is about to take a touch at `at` (view
+	/// points), inside the focused text field's box: consume the event when
+	/// the touch lands on the field. Unconsumed, something lies over the field
+	/// there (a menu), and the touch stays a pointer.
+	TouchTextField {
+		/// Where the touch is.
+		at: Vec2,
+	},
 	/// The user started writing in text field `id` (from the last answer to
 	/// [`Event::FindTextFields`]): focus it, its caret nearest `at` unless it
 	/// already had focus. The text follows as [`Event::Text`].
