@@ -747,8 +747,11 @@ fn admits(stream: &UnixStream, exe: &Path) -> bool {
 /// name places among those passed from here on.
 fn offer(stream: &UnixStream, packed: &mut Packed) -> io::Result<()> {
 	let fds: Vec<RawFd> = packed.handoff.descriptors().collect();
-	for (at, field) in packed.handoff.descriptors_mut().enumerate() {
-		*field = at as i32;
+	if fds.len() > MOST_FDS as usize {
+		return Err(io::Error::new(io::ErrorKind::InvalidInput, "too many handoff descriptors"));
+	}
+	for (at, field) in (0..).zip(packed.handoff.descriptors_mut()) {
+		*field = at;
 	}
 	let payload = packed.handoff.encode();
 	let mut head = Vec::with_capacity(16);
@@ -841,8 +844,12 @@ fn take(stream: &UnixStream) -> io::Result<Handoff> {
 		}
 		fds.extend(batch.into_iter().map(Some));
 	}
-	let mut payload = vec![0; len];
-	(&*stream).read_exact(&mut payload)?;
+	// Grows with what arrives: the length is only the peer's claim.
+	let mut payload = Vec::new();
+	(&*stream).take(len as u64).read_to_end(&mut payload)?;
+	if payload.len() != len {
+		return Err(io::ErrorKind::UnexpectedEof.into());
+	}
 	let mut handoff = Handoff::decode(&payload)
 		.map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
 	let mut taken = Vec::with_capacity(fds.len());
@@ -1007,6 +1014,20 @@ mod tests {
 			*field = -1;
 		}
 		assert_eq!(taken, expected, "the rest of the handoff as sent");
+	}
+
+	/// A length the peer only claims allocates nothing: the handoff fails
+	/// when the stream ends short of it.
+	#[test]
+	fn a_claimed_length_without_its_bytes_is_an_error() {
+		let (old, new) = UnixStream::pair().expect("socket pair");
+		let mut head = HELLO.to_vec();
+		head.extend_from_slice(&0u32.to_le_bytes());
+		head.extend_from_slice(&(u64::MAX >> 1).to_le_bytes());
+		(&old).write_all(&head).expect("writes");
+		drop(old);
+		let error = take(&new).expect_err("no payload");
+		assert_eq!(error.kind(), io::ErrorKind::UnexpectedEof);
 	}
 
 	/// The reaper closes what it holds but not a descriptor a system
