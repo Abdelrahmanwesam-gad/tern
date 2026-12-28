@@ -17,7 +17,7 @@ versions (`src/changelog.rs`).
 
 #### Windows
 
-- **Reveal in File Explorer** opens original remote files without downloading when you set a saved host’s WSL distribution in Settings › Hosts.
+- **Reveal in File Explorer** selects remote files or opens folders without downloading when you set a saved host’s WSL distribution in Settings › Hosts.
 
 ## 1.0.6
 

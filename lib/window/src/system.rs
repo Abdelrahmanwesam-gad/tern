@@ -190,7 +190,12 @@ pub enum Call {
 	RevealPath(PathBuf),
 	/// [`System::reveal_wsl_path`].
 	#[cfg(windows)]
-	RevealWslPath { distribution: String, path: PathBuf },
+	RevealWslPath {
+		/// The local distribution's registered name.
+		distribution: String,
+		/// The absolute Linux path as seen inside that distribution.
+		path:         PathBuf,
+	},
 	/// [`System::trash_path`].
 	TrashPath(PathBuf),
 	/// [`System::notify`] of the notification with this id.
