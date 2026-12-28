@@ -97,6 +97,7 @@ stencil-sshkey = { path = "lib/sshkey" }
 tern-surface = { path = "app/tern-surface" }
 stencil-svg = { path = "lib/svg" }
 stencil-svg-gfx = { path = "lib/svg-gfx" }
+stencil-syntax = { path = "lib/syntax" }
 stencil-xml = { path = "lib/xml" }
 stencil-term = { path = "lib/term" }
 stencil-termview = { path = "lib/termview" }

@@ -8325,12 +8325,11 @@ dependencies = [
  "stencil-cfg",
  "stencil-filetype",
  "stencil-hash",
+ "stencil-syntax",
  "stencil-thread",
  "stencil-ui",
- "syntect",
  "tempfile",
  "tracing",
- "two-face",
  "wasm-bindgen",
  "wasm-bindgen-test",
  "web-sys",
@@ -8890,6 +8889,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "stencil-raster"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "stencil-color",
+ "stencil-fonts-geist",
+ "stencil-image",
+ "stencil-math",
+ "stencil-media",
+ "stencil-path",
+ "stencil-pdf",
+ "stencil-svg",
+ "stencil-text",
+ "thiserror 2.0.21",
+ "tiny-skia",
+]
+
+[[package]]
 name = "stencil-screen"
 version = "0.1.0"
 dependencies = [
@@ -9021,6 +9038,14 @@ dependencies = [
  "stencil-path",
  "stencil-svg",
  "tracing",
+]
+
+[[package]]
+name = "stencil-syntax"
+version = "0.1.0"
+dependencies = [
+ "syntect",
+ "two-face",
 ]
 
 [[package]]

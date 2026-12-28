@@ -2484,7 +2484,7 @@ Every `provider-*` logo, from LobeHub or drawn from the provider's own site or d
 trademark of its owner, shown only to name that provider.
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/NOTICE.md
+SOURCE NOTICE: lib/syntax/NOTICE.md
 -------------------------------------------------------------------------------
 
 # Third-party grammars
@@ -2501,7 +2501,7 @@ The grammars vendored in `src/syntaxes/` have their own notice:
 [`src/syntaxes/NOTICE.md`](src/syntaxes/NOTICE.md).
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/licenses/two-face-acknowledgements_full.md
+SOURCE NOTICE: lib/syntax/licenses/two-face-acknowledgements_full.md
 -------------------------------------------------------------------------------
 
 Most of the code for generating both theme and syntax dumps along with the
@@ -6743,7 +6743,7 @@ either expressed or implied, of this project.
 
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/NOTICE.md
+SOURCE NOTICE: lib/syntax/src/syntaxes/NOTICE.md
 -------------------------------------------------------------------------------
 
 # Third-party grammars
@@ -6771,7 +6771,7 @@ here (ARM64 Assembly, Blade, CUDA, HLSL, INI, LLVM IR, Metal, PTX, TLA+, WGSL, s
 Stencil's own.
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/Sublime-CMakeLists-LICENSE.txt
+SOURCE NOTICE: lib/syntax/src/syntaxes/licenses/Sublime-CMakeLists-LICENSE.txt
 -------------------------------------------------------------------------------
 
 MIT License
@@ -6797,7 +6797,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/SublimeText-Mermaid-LICENSE.txt
+SOURCE NOTICE: lib/syntax/src/syntaxes/licenses/SublimeText-Mermaid-LICENSE.txt
 -------------------------------------------------------------------------------
 
 Copyright (c) 2017 Peng Wang <peng@pengxwang.com>
@@ -6821,7 +6821,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/TypeScript-Sublime-Plugin-LICENSE.txt
+SOURCE NOTICE: lib/syntax/src/syntaxes/licenses/TypeScript-Sublime-Plugin-LICENSE.txt
 -------------------------------------------------------------------------------
 
 Apache License
@@ -7028,7 +7028,7 @@ Apache License
 
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/TypeScript-TmLanguage-LICENSE.txt
+SOURCE NOTICE: lib/syntax/src/syntaxes/licenses/TypeScript-TmLanguage-LICENSE.txt
 -------------------------------------------------------------------------------
 
 Copyright (c) Microsoft Corporation
@@ -7055,7 +7055,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/bat-LICENSE-MIT.txt
+SOURCE NOTICE: lib/syntax/src/syntaxes/licenses/bat-LICENSE-MIT.txt
 -------------------------------------------------------------------------------
 
 Copyright (c) 2018-2023 bat-developers (https://github.com/sharkdp/bat).
@@ -7079,7 +7079,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/sublime-kotlin-LICENSE.txt
+SOURCE NOTICE: lib/syntax/src/syntaxes/licenses/sublime-kotlin-LICENSE.txt
 -------------------------------------------------------------------------------
 
 This is free and unencumbered software released into the public domain.
@@ -7108,7 +7108,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <https://unlicense.org/>
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/sublime-nix-LICENSE.txt
+SOURCE NOTICE: lib/syntax/src/syntaxes/licenses/sublime-nix-LICENSE.txt
 -------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -7121,7 +7121,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/sublime-text-gleam-LICENSE.txt
+SOURCE NOTICE: lib/syntax/src/syntaxes/licenses/sublime-text-gleam-LICENSE.txt
 -------------------------------------------------------------------------------
 
                                  Apache License
@@ -7302,7 +7302,7 @@ SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/sublime-text-gleam-LICENSE.tx
    END OF TERMS AND CONDITIONS
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/sublimehq-Packages-LICENSE.txt
+SOURCE NOTICE: lib/syntax/src/syntaxes/licenses/sublimehq-Packages-LICENSE.txt
 -------------------------------------------------------------------------------
 
 If not otherwise specified (see below), files in this repository fall under the following license:
@@ -7315,7 +7315,7 @@ If not otherwise specified (see below), files in this repository fall under the 
 An exception is made for files in readable text which contain their own license information, or files where an accompanying file exists (in the same directory) with a “-license” suffix added to the base-name name of the original file, and an extension of txt, html, or similar. For example “tidy” is accompanied by “tidy-license.txt”.
 
 -------------------------------------------------------------------------------
-SOURCE NOTICE: lib/highlight/src/syntaxes/licenses/sublimehq-Packages-Rust-LICENSE.txt
+SOURCE NOTICE: lib/syntax/src/syntaxes/licenses/sublimehq-Packages-Rust-LICENSE.txt
 -------------------------------------------------------------------------------
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
