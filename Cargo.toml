@@ -39,6 +39,7 @@ stencil-hash = { path = "lib/hash" }
 stencil-canvas = { path = "lib/canvas" }
 stencil-cfg = { path = "lib/cfg" }
 stencil-checkout = { path = "lib/checkout" }
+stencil-clipboard = { path = "lib/clipboard" }
 stencil-code = { path = "lib/code" }
 stencil-color = { path = "lib/color" }
 stencil-css = { path = "lib/css" }
@@ -299,6 +300,9 @@ hmac = { version = "0.13.0", default-features = false }
 http = { version = "1.5.0", default-features = false, features = ["std"] }
 # Loopback fixture requests for trusted film production scripts.
 httparse = "1.10.1"
+# SIXEL resamples into an exact terminal cell rectangle with Lanczos3.
+# All codec work belongs to stencil-image.
+image = { version = "0.25", default-features = false }
 # stencil-image: WebP decoding.
 image-webp = "0.2.4"
 # One build: runtime enables `serde`; prost-build (petgraph) and
