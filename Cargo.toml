@@ -1,5 +1,5 @@
 [workspace]
-members = ["lib/*", "app/*", "sdk/rust"]
+members = ["lib/*", "lib/theme-geist/fonts", "app/*", "sdk/rust"]
 # Patched third-party sources (see `[patch.crates-io]`) are not members.
 exclude = ["vendor/*"]
 resolver = "3"
@@ -57,7 +57,7 @@ stencil-encoding = { path = "lib/encoding" }
 stencil-files = { path = "lib/files" }
 stencil-filetype = { path = "lib/filetype" }
 stencil-film = { path = "lib/film" }
-stencil-fonts-geist = { path = "lib/fonts-geist" }
+stencil-fonts-geist = { path = "lib/theme-geist/fonts" }
 stencil-fonts-symbols = { path = "lib/fonts-symbols" }
 stencil-gfx = { path = "lib/gfx" }
 stencil-git = { path = "lib/git" }
