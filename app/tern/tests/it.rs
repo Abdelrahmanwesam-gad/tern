@@ -10,6 +10,7 @@ mod agents;
 mod av_view;
 mod browser;
 mod bundle;
+mod canvas_defaults;
 mod cli;
 mod cloud;
 mod cross_session;

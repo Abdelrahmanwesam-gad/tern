@@ -4,14 +4,14 @@
 //! A canvas has no file the user names: a block names it `canvas:<id>`
 //! ([`crate::canvas::CANVAS_PREFIX`]) and the hub of the host the block is
 //! on keeps it, beside that host's notes ([`crate::canvas`]). The session
-//! keeps only which canvas a block shows, where its view last looked and
-//! whether its minimap shows ([`CanvasBlock`]), which the published
-//! structure restores. The editor, its selection and undo history are each
-//! window's (`crate::view::canvas`).
+//! keeps which canvas a block shows, where its view last looked, its
+//! minimap and its starting tools ([`CanvasBlock`]). The live editor, its
+//! selection and undo history are each window's (`crate::view::canvas`).
 
 use serde::{Deserialize, Serialize};
 
 use super::{Body, Pane, Session, file::Where, hosts::HostId};
+use crate::settings::canvas::CanvasTools;
 
 /// Whether this build shows canvas blocks: everywhere, since a canvas lives
 /// with its host (the web client reaches it through `tern web serve`).
@@ -38,8 +38,7 @@ impl Default for Camera {
 	}
 }
 
-/// A canvas block: the canvas it shows, where its view looked and whether
-/// its minimap shows.
+/// A canvas block and the view preferences restored with it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CanvasBlock {
 	/// The canvas (`canvas:<32 hex digits>`), on the block's host.
@@ -52,12 +51,15 @@ pub struct CanvasBlock {
 	/// the block shows again.
 	#[serde(default, skip_serializing_if = "std::ops::Not::not")]
 	pub minimap: bool,
+	/// Tool defaults captured when the canvas was created.
+	#[serde(default, skip_serializing_if = "CanvasTools::is_default")]
+	pub tools:   CanvasTools,
 }
 
 impl CanvasBlock {
-	/// A block showing `canvas` from its origin, without a minimap.
-	pub const fn new(canvas: String) -> Self {
-		Self { canvas, camera: None, minimap: false }
+	/// A block showing `canvas` from its origin with these starting tools.
+	pub const fn new(canvas: String, tools: CanvasTools) -> Self {
+		Self { canvas, camera: None, minimap: false, tools }
 	}
 }
 
@@ -88,9 +90,9 @@ impl Session {
 	/// Opens a new, empty canvas in a block where `how` says, on the current
 	/// host (its hub creates the canvas on first open); it takes focus. Its
 	/// block id, `None` when the current host is not attached.
-	pub fn new_canvas(&mut self, how: Where) -> Option<u64> {
+	pub fn new_canvas(&mut self, how: Where, tools: CanvasTools) -> Option<u64> {
 		let name = format!("{}{}", crate::canvas::CANVAS_PREFIX, self.new_note_id());
-		self.open_canvas(self.current_host(), CanvasBlock::new(name), how)
+		self.open_canvas(self.current_host(), CanvasBlock::new(name, tools), how)
 	}
 
 	/// Opens `block`'s canvas in a block on host `host` where `how` says
@@ -158,7 +160,10 @@ mod tests {
 	fn blocks_round_trip_and_minimal_ones_take_defaults() {
 		let block = CanvasBlock {
 			camera: Some(Camera { x: -120.5, y: 40.0, zoom: 1.75 }),
-			..CanvasBlock::new(String::from("canvas:0123456789abcdef0123456789abcdef"))
+			..CanvasBlock::new(
+				String::from("canvas:0123456789abcdef0123456789abcdef"),
+				Default::default(),
+			)
 		};
 		let back: CanvasBlock =
 			serde_json::from_str(&serde_json::to_string(&block).expect("save")).expect("load");
@@ -178,10 +183,10 @@ mod tests {
 	fn new_canvases_get_distinct_valid_names_on_the_current_host() {
 		let mut s = Session::new(crate::settings::Settings::default(), PathBuf::from("/tmp"), true);
 		let first = s
-			.new_canvas(Where::Beside)
+			.new_canvas(Where::Beside, Default::default())
 			.expect("this machine is attached");
 		let second = s
-			.new_canvas(Where::Beside)
+			.new_canvas(Where::Beside, Default::default())
 			.expect("this machine is attached");
 		let name = |id| {
 			s.pane(id)
@@ -202,7 +207,9 @@ mod tests {
 	#[test]
 	fn the_camera_is_remembered_only_when_it_moved() {
 		let mut s = Session::new(crate::settings::Settings::default(), PathBuf::from("/tmp"), true);
-		let id = s.new_canvas(Where::Beside).expect("attached");
+		let id = s
+			.new_canvas(Where::Beside, Default::default())
+			.expect("attached");
 		let camera = Camera { x: 10.0, y: 20.0, zoom: 2.0 };
 		s.set_canvas_camera(id, camera);
 		let version = s.version;

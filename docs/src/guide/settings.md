@@ -14,6 +14,7 @@ Every change applies at once.
 | Lenses | Each built-in command lens, on or off |
 | Databases | SQLite blocks |
 | Notebooks | Notebook blocks: the kernel, running, editing, outputs, saving |
+| Canvas | The look, paper, starting tool, and drawing styles for new canvases |
 | Carly | Carly's model, memory, voice and schedule |
 | Keyboard | Every shortcut, a preset from another terminal, modifiers, global hotkeys, the quick terminal, input methods, Secure Keyboard Entry |
 | Git | Git blocks and the repository in focus |
@@ -78,6 +79,47 @@ Set **Change every** to any interval from 1 second to 24 hours. Turn off
 by default. Adjust **Fade duration** or turn off **Crossfade** for instant
 cuts. A fade never lasts longer than half the slide interval. **Reduce
 motion** pauses animations and videos and switches slides without fading.
+
+## Canvas defaults
+
+**Settings › Canvas** sets the look, paper, starting tool, and pen,
+highlighter, eraser, and shape styles for new blank canvases. Changing
+these settings leaves open and restored canvases and imported files alone.
+Use the canvas menu and toolbar to make changes on a single canvas.
+
+For example, put this in `settings.json` to start with Clean, blank paper,
+and a thin monoline pen:
+
+```json
+{
+  "canvas": {
+    "look": "clean",
+    "paper": "none",
+    "tools": {
+      "start_tool": "draw",
+      "pen_brush": "monoline",
+      "pen_width": 2
+    }
+  }
+}
+```
+
+Omitted values keep their usual defaults. `look` accepts `clean`, `mono`,
+or `sketch`; `paper` accepts `dots`, `grid`, `lines`, or `none` (Blank).
+For `start_tool`, use a canvas tool's shortcut action without `tool_`,
+for example `select`, `draw`, `highlight`, or `rect`.
+
+| Key under `canvas.tools` | Values |
+| --- | --- |
+| `pen_brush` | `pen`, `monoline`, `fountain` |
+| `pen_color`, `highlighter_color`, `shape_color`, `shape_fill` | Theme-aware palette slots (`@0` through `@f`) or hex colors (`#rrggbb` or `#rrggbbaa`); omit `shape_fill` for no fill |
+| `pen_width`, `highlighter_width` | 0.5–96, using the same width scale as the drawing tools |
+| `eraser_size` | 4–96 screen pixels |
+| `eraser_mode` | `object` or `partial` |
+| `shape_width` | 0.5–32 canvas units |
+| `shape_dash` | `solid`, `dashed`, `dotted` |
+| `shape_fill_style` | `solid`, `semi` (paper), `pattern` |
+| `shape_opacity` | 0–1 |
 
 ## Mobile key row
 

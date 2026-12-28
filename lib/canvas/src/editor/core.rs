@@ -687,7 +687,7 @@ impl Core {
 		shape.x = local.x;
 		shape.y = local.y;
 		shape.rotation = -self.page_rotation(parent);
-		shape.opacity = self.style.opacity;
+		shape.opacity = self.style.opacity_for(&shape.kind);
 		shape
 	}
 

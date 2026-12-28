@@ -39,6 +39,7 @@ mod tests;
 pub mod tools;
 mod transform;
 
+use serde::{Deserialize, Serialize};
 use stencil_macros::keymap;
 use stencil_math::{DVec2, Vec2};
 use stencil_ui::{Cursor, Key, Modifiers, PointerType};
@@ -239,52 +240,68 @@ pub enum Request {
 /// is picked for it: the pale slot, a quiet ground in both themes.
 pub const DEFAULT_FILL: Color = Color::Swatch(Swatch::PALE);
 
+/// Paint for new ink strokes when a host gives tools their own defaults.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct InkAppearance {
+	/// The pen's nib color; the highlighter keeps its own marker color.
+	pub color:      Color,
+	/// Fill for closed pen strokes, or none for hollow.
+	pub fill:       Option<Color>,
+	/// How a closed stroke's fill paints.
+	pub fill_style: FillStyle,
+	/// Opacity of new ink strokes.
+	pub opacity:    f32,
+}
+
 /// The style new shapes take and the inspector shows.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Style {
-	/// Stroke and ink color.
-	pub color:       Color,
+	/// Shape stroke color; also the pen's color when no override is set.
+	pub color:          Color,
 	/// Fill for box shapes, polygons, closed curves and closed pen strokes;
 	/// `None` for hollow.
-	pub fill:        Option<Color>,
+	pub fill:           Option<Color>,
 	/// How the fill paints.
-	pub fill_style:  FillStyle,
+	pub fill_style:     FillStyle,
 	/// Outline width.
-	pub width:       f32,
+	pub width:          f32,
 	/// Outline dash.
-	pub dash:        Dash,
+	pub dash:           Dash,
 	/// Shape opacity.
-	pub opacity:     f32,
+	pub opacity:        f32,
 	/// Text and label style.
-	pub text:        TextStyle,
+	pub text:           TextStyle,
+	/// Paint for ink tools, or `None` to share the shape paint.
+	pub ink_appearance: Option<InkAppearance>,
 	/// Pen diameter.
-	pub ink:         f32,
+	pub ink:            f32,
 	/// What the pen draws with: pen, monoline or fountain pen.
-	pub brush:       Brush,
+	pub brush:          Brush,
 	/// Highlighter diameter.
-	pub highlighter: f32,
+	pub highlighter:    f32,
 	/// Highlighter color (its own, so marking up stays yellow while the
 	/// pen draws in ink).
-	pub marker:      Color,
+	pub marker:         Color,
 	/// Sticky note color (the note tool's own, so notes stay yellow while
 	/// shapes take other colors).
-	pub note:        Color,
+	pub note:           Color,
 	/// Sticky notes' label size (larger than other labels').
-	pub note_size:   f32,
+	pub note_size:      f32,
 	/// Arrow and line heads.
-	pub heads:       Heads,
+	pub heads:          Heads,
 	/// Arrow routing.
-	pub route:       Route,
+	pub route:          Route,
 	/// New lines run as one smooth curve through their points.
-	pub spline:      bool,
+	pub spline:         bool,
 	/// Eraser diameter, view px.
-	pub eraser:      f32,
+	pub eraser:         f32,
 	/// What the eraser removes.
-	pub erase:       EraseMode,
+	pub erase:          EraseMode,
 }
 
 /// What the eraser removes.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum EraseMode {
 	/// Every shape it touches, whole.
 	#[default]
@@ -713,6 +730,15 @@ impl Editor {
 			nudging: false,
 			hidden:  None,
 		}
+	}
+
+	/// Sets the initial tool and style on a newly constructed editor,
+	/// without editing the document or recording history.
+	#[must_use]
+	pub fn with_tool_defaults(mut self, tool: Tool, style: Style) -> Self {
+		self.tools.activate(tool);
+		self.core.style = style;
+		self
 	}
 
 	/// The document.

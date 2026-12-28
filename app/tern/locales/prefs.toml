@@ -1,5 +1,68 @@
 # Settings and preferences.
 
+[prefs.canvas.headline]
+en = "Defaults for new canvases"
+
+[prefs.canvas.lead]
+en = "These defaults apply only to new blank canvases. Existing and imported canvases keep their own settings."
+
+[prefs.canvas.drawing_tools]
+en = "Drawing tools"
+
+[prefs.canvas.shapes]
+en = "Shapes"
+
+[prefs.canvas.start_tool]
+en = "Starting tool"
+
+[prefs.canvas.pen_color]
+en = "Pen color"
+
+[prefs.canvas.pen_width]
+en = "Pen width"
+
+[prefs.canvas.highlighter_color]
+en = "Highlighter color"
+
+[prefs.canvas.highlighter_width]
+en = "Highlighter width"
+
+[prefs.canvas.eraser_size]
+en = "Eraser size"
+
+[prefs.canvas.eraser_mode]
+en = "Eraser mode"
+
+[prefs.canvas.stroke_color]
+en = "Outline color"
+
+[prefs.canvas.stroke_width]
+en = "Outline width"
+
+[prefs.canvas.fill_color]
+en = "Fill color"
+
+[prefs.canvas.fill_style]
+en = "Fill style"
+
+[prefs.canvas.color_ink_hint]
+en = "Hex color or palette slot (@0–@f); blank uses canvas ink."
+
+[prefs.canvas.color_default_hint]
+en = "Hex color or palette slot (@0–@f); blank restores the default."
+
+[prefs.canvas.color_fill_hint]
+en = "Hex color or palette slot (@0–@f); blank leaves shapes unfilled."
+
+[prefs.canvas.color_placeholder]
+en = "#rrggbb or @0"
+
+[prefs.canvas.range]
+en = "{min}–{max}"
+
+[prefs.canvas.range_pixels]
+en = "{min}–{max} px"
+
 [language.section]
 en = "Interface"
 ar = "الواجهة"

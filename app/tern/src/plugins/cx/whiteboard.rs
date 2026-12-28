@@ -15,7 +15,10 @@ use tern_plugins::api::json as luajson;
 use super::{Caller, Shared, borrow, layout_ext, lua_id, read::resolve};
 use crate::{
 	plugins::{how, pending},
-	view::{Tern, canvas::script},
+	view::{
+		Tern,
+		canvas::{self, script},
+	},
 };
 
 /// How long `open` waits for the new block's canvas to show.
@@ -48,7 +51,7 @@ impl UserData for WhiteboardCx<'_> {
 				})?;
 			crate::plugins::ops::layout::begin(&mut app, &cx.caller);
 			let shown = layout_ext::Shown::capture(&app.session);
-			let id = app.session.new_canvas(place).ok_or_else(|| {
+			let id = canvas::create(&mut app, place).ok_or_else(|| {
 				mlua::Error::runtime(
 					stencil_i18n::tr!("cli.plugins_cx_whiteboard.this_host_is_not_attached")
 						.into_owned(),

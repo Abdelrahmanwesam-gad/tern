@@ -47,5 +47,7 @@ pub mod theme;
 pub mod tldraw;
 pub mod view;
 
+/// Looks up a canvas UI label in the active locale.
+pub use i18n::t as label;
 #[cfg(test)]
 use stencil_ui::gfx;

@@ -270,7 +270,11 @@ impl Script {
 					.cloned()
 					.ok_or_else(gone)?;
 				app.session
-					.open_canvas(hosts::host_of(id), CanvasBlock::new(block.canvas), Where::Beside)
+					.open_canvas(
+						hosts::host_of(id),
+						CanvasBlock::new(block.canvas, block.tools),
+						Where::Beside,
+					)
 					.ok_or_else(|| {
 						CommandError::Failed(tr!("blocks.canvas.the_host_is_not_attached").into_owned())
 					})?;

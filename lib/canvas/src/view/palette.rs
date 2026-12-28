@@ -1268,17 +1268,24 @@ fn shown(inner: &Inner) -> Option<Shown> {
 	let style = editor.style();
 	let preview = st.palette.preview.map(Color::Rgba);
 	let marking = tool == Tool::Highlight;
-	let ink = if marking {
-		style.color
+	let inking = matches!(tool, Tool::Draw | Tool::Eraser | Tool::Laser);
+	let ink = if inking || (!marking && style.ink_appearance.is_none()) {
+		preview.unwrap_or(style.pen_color())
 	} else {
-		preview.unwrap_or(style.color)
+		style.pen_color()
 	};
 	let marker = if marking {
 		preview.unwrap_or(style.marker)
 	} else {
 		style.marker
 	};
-	let color = if marking { marker } else { ink };
+	let color = if marking {
+		marker
+	} else if inking {
+		ink
+	} else {
+		preview.unwrap_or(style.color)
+	};
 	let knob = st
 		.palette
 		.field

@@ -1147,6 +1147,9 @@ pub struct Settings {
 	/// (Settings › Notebooks).
 	#[section]
 	pub notebook:                notebook::NotebookSettings,
+	/// The look, background and tools that new canvases start with.
+	#[section]
+	pub canvas:                  canvas::CanvasDefaults,
 	/// Carly, the assistant: her model, voice and heartbeat (Settings ›
 	/// Carly).
 	#[section]
@@ -2032,6 +2035,7 @@ impl Settings {
 			.clamp(THOUGHT_LINES_RANGE.0, THOUGHT_LINES_RANGE.1);
 		settings.sqlite.clamp();
 		settings.notebook.clamp();
+		settings.canvas.tools.clamp();
 		settings.carly.clamp();
 		settings.hibernate.clamp();
 		settings.agents.clamp();
@@ -2379,6 +2383,7 @@ impl HibernateSettings {
 }
 
 pub mod agents;
+pub mod canvas;
 pub mod carly;
 #[cfg(desktop)]
 pub mod cloud;

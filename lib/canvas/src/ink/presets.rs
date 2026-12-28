@@ -2,6 +2,8 @@
 
 use std::sync::Arc;
 
+use serde::{Deserialize, Serialize};
+
 use super::freehand::Opts;
 use crate::model::{Color, Easing, FillStyle, Ink, InkPoint, Pen, Pressure};
 
@@ -20,7 +22,8 @@ pub const FOUNTAIN_NIB: f32 = -std::f32::consts::FRAC_PI_4;
 
 /// The kind of pen the Draw tool draws with (Freeform's pens that vector
 /// ink renders well; the highlighter is its own tool, Freeform's marker).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum Brush {
 	/// Pressure-sensitive ink that reads even.
 	#[default]

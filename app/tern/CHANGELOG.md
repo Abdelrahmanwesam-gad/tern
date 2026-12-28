@@ -13,6 +13,10 @@ versions (`src/changelog.rs`).
 
 ## Unreleased
 
+### Added
+
+- **Canvas defaults**: Set the look, paper, starting tool, and drawing styles for new canvases in Settings › Canvas or `settings.json`.
+
 ### Fixed
 
 #### omp & agent chats

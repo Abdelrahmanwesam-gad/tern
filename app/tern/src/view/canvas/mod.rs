@@ -43,7 +43,7 @@ use stencil_canvas::{
 	editor::{CLIP_TYPE, Clip, Command, Editor, Measure},
 	export,
 	geom::DRect,
-	model::{Change, Ids, Look, Op, Paper, Snapshot},
+	model::{Change, Ids, Look, Meta, Op, Paper, Snapshot},
 	view::{CanvasEvent, CanvasView, Export, Feel, ImageFormat, MenuCommand, MoreFacts, Options},
 };
 use stencil_i18n::tr;
@@ -109,6 +109,8 @@ pub struct Canvases {
 	local:               bool,
 	/// Open documents: block, document.
 	open:                Vec<(u64, u64)>,
+	/// Initial appearance of new blank canvases, sent before their first edits.
+	defaults:            Vec<(u64, Meta)>,
 	/// Snapshots waiting for their new block's canvas to open (Open canvas
 	/// file…).
 	imports:             Vec<(u64, Snapshot)>,
@@ -130,6 +132,7 @@ impl Default for Canvases {
 			linked:   Vec::new(),
 			local:    false,
 			open:     Vec::new(),
+			defaults: Vec::new(),
 			imports:  Vec::new(),
 			closing:  Vec::new(),
 			paste_at: None,
@@ -228,7 +231,8 @@ impl RetainedComponent for CanvasPane {
 		let (id, block, seed) = props;
 		let root = doc.create(Tag::Div);
 		doc.append(parent, root);
-		let mut editor = Editor::new(Snapshot::default(), seed);
+		let mut editor = Editor::new(Snapshot::default(), seed)
+			.with_tool_defaults(block.tools.start_tool, block.tools.style());
 		if let Some(c) = block.camera {
 			editor.set_camera(Camera { origin: DVec2::new(c.x, c.y), zoom: c.zoom });
 		}
@@ -732,7 +736,7 @@ fn link_hosts(app: &mut Tern) {
 /// at another one) and closes the documents no block shows.
 fn bind(app: &mut Tern) {
 	let Tern { session, stage, canvases, ui, .. } = app;
-	let Canvases { client, open, .. } = canvases;
+	let Canvases { client, open, defaults, .. } = canvases;
 	open.retain(|&(block, doc)| {
 		let shown = stage
 			.registered::<crate::view::canvas::CanvasBlockView>(block)
@@ -761,11 +765,18 @@ fn bind(app: &mut Tern) {
 			let doc = client.open(view.host, &view.canvas);
 			view.doc = Some(doc);
 			open.push((view.id, doc));
+			if let Some(at) = defaults.iter().position(|&(id, _)| id == view.id) {
+				let (_, meta) = defaults.swap_remove(at);
+				let change = Change::from(Op::Meta(meta));
+				view.view.receive(ui, &change);
+				client.push(doc, &change);
+			}
 			for change in std::mem::take(&mut view.outbox) {
 				client.push(doc, &change);
 			}
 		}
 	}
+	defaults.retain(|&(id, _)| session.pane(id).is_some());
 }
 
 /// The canvas block's stage registration: its views sync together, and the
@@ -1379,9 +1390,21 @@ fn pick_image(app: &mut Tern, id: u64, at: DVec2) {
 /// current host.
 pub fn open(app: &mut Tern) {
 	tracing::debug!("canvas block opening");
-	if app.session.new_canvas(Where::Beside).is_some() {
+	if create(app, Where::Beside).is_some() {
 		app.render();
 	}
+}
+
+/// Places a blank canvas with this window's current defaults, before mounting
+/// its view.
+pub(crate) fn create(app: &mut Tern, how: Where) -> Option<u64> {
+	let defaults = app.session.settings.canvas;
+	let id = app.session.new_canvas(how, defaults.tools)?;
+	let meta = Meta { look: defaults.look, paper: defaults.paper };
+	if meta != Meta::default() {
+		app.canvases.defaults.push((id, meta));
+	}
+	Some(id)
 }
 
 /// Open canvas file…: asks which `.stx` file.
@@ -1421,7 +1444,7 @@ pub fn import(app: &mut Tern, name: &str, bytes: &[u8]) {
 			return;
 		},
 	};
-	if let Some(id) = app.session.new_canvas(Where::Beside) {
+	if let Some(id) = app.session.new_canvas(Where::Beside, Default::default()) {
 		app.canvases.imports.push((id, snapshot));
 		app.render();
 	}

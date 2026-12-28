@@ -280,7 +280,7 @@ impl Batch<'_> {
 			Make::Ink { points, pen } => {
 				let (origin, points) = local(&points, 1, "error.stroke_points")?;
 				let (size, color) = match pen {
-					Pen::Ink => (s.ink, s.color),
+					Pen::Ink => (s.ink, s.pen_color()),
 					Pen::Highlighter => (s.highlighter, s.marker),
 				};
 				let points: Arc<[InkPoint]> = points
@@ -305,7 +305,7 @@ impl Batch<'_> {
 		let mut shape = Shape::new(id, core.top_index(None), kind);
 		shape.x = origin.x;
 		shape.y = origin.y;
-		shape.opacity = s.opacity;
+		shape.opacity = s.opacity_for(&shape.kind);
 		for &edit in style {
 			if let Some(next) = style::apply(&shape, edit) {
 				shape = next;

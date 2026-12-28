@@ -650,7 +650,7 @@ fn board_blocks_round_trip_through_the_structure() {
 fn canvas_blocks_round_trip_through_the_structure_and_name_their_canvas() {
 	let mut s = Session::new(crate::settings::Settings::default(), PathBuf::from("/tmp"), true);
 	let id = s
-		.new_canvas(super::super::file::Where::Beside)
+		.new_canvas(super::super::file::Where::Beside, Default::default())
 		.expect("this machine is attached");
 	s.set_canvas_camera(id, super::super::canvas::Camera { x: -40.0, y: 12.5, zoom: 0.5 });
 	let json = serde_json::to_string(&s.structure(LOCAL)).expect("structure serializes");

@@ -274,16 +274,21 @@ impl Tools {
 		self.transient.as_ref().is_some_and(|t| t.gesture.busy()) || self.active.busy()
 	}
 
+	/// Installs the active gesture without changing the document or history.
+	pub(super) fn activate(&mut self, tool: Tool) {
+		if tool != self.tool {
+			self.tool = tool;
+			self.active = gesture(tool);
+		}
+	}
+
 	/// Switches the tool, finishing whatever is in progress.
 	pub fn set_tool(&mut self, core: &mut Core, tool: Tool) {
 		self.finish(core);
 		super::crop::end(core);
 		self.unhover(core);
 		self.transient = None;
-		if tool != self.tool {
-			self.tool = tool;
-			self.active = gesture(tool);
-		}
+		self.activate(tool);
 		if tool == Tool::Eraser && !core.selection.is_empty() {
 			// The eraser works on everything it passes; a selection box
 			// lingering under it would read as a scope it does not have.

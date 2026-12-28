@@ -239,9 +239,10 @@ impl Draw {
 		// A pen stroke ending where it began closes into a loop, filled in
 		// the current fill.
 		if ink::closes(&ink, core.camera.zoom) {
+			let paint = core.style.ink_appearance();
 			ink.closed = true;
-			ink.fill = core.style.fill;
-			ink.fill_style = core.style.fill_style;
+			ink.fill = paint.fill;
+			ink.fill_style = paint.fill_style;
 		}
 		let shape = core.new_shape(Kind::Ink(ink), corner);
 		let id = shape.id;
@@ -343,7 +344,11 @@ fn figure(
 		None => recognize::recognize(&[&points]),
 	}?;
 	let replaces = previous.filter(|_| found.strokes == 2).map(|p| p.id);
-	let line = crate::model::Stroke { width: width_of(drawing), ..stroke(core) };
+	let line = crate::model::Stroke {
+		color: core.style.pen_color(),
+		width: width_of(drawing),
+		..stroke(core)
+	};
 	let (kind, center) = match found.kind {
 		recognize::Kind::Geo { form, w, h } => {
 			let label = Label { text: String::new(), style: core.style.text };
@@ -693,7 +698,7 @@ impl Draw {
 	/// The chosen size and color of the tool's ink.
 	const fn nib(&self, core: &Core) -> (f32, Color) {
 		match self.pen {
-			Pen::Ink => (core.style.ink, core.style.color),
+			Pen::Ink => (core.style.ink, core.style.pen_color()),
 			Pen::Highlighter => (core.style.highlighter, core.style.marker),
 		}
 	}
@@ -908,6 +913,9 @@ mod tests {
 	#[test]
 	fn holding_a_rect_stroke_still_snaps_it_to_a_rect() {
 		let mut core = core();
+		let blue = "#0000ff".parse().unwrap();
+		core.style.ink_appearance =
+			Some(crate::editor::InkAppearance { color: blue, ..core.style.ink_appearance() });
 		let mut tool = Draw::new(Pen::Ink);
 		let end = stroke(&mut tool, &mut core, &rect_path(), 0.0);
 		assert!(tick(&mut tool, &mut core, end + 60.0), "the hold clock wants ticks");
@@ -936,8 +944,8 @@ mod tests {
 		assert!((geo.w - 200.0).abs() < 12.0 && (geo.h - 120.0).abs() < 12.0, "{geo:?}");
 		assert_eq!(geo.fill, None);
 		// Size-4 pen ink is 4.7 wide at an ordinary touch: the 4 step.
-		let expected = crate::model::Stroke { width: 4.0, ..super::stroke(&core) };
-		assert_eq!(geo.stroke, expected, "the ink's weight, the style's color and dash");
+		let expected = crate::model::Stroke { color: blue, width: 4.0, ..super::stroke(&core) };
+		assert_eq!(geo.stroke, expected, "the ink's weight and color, the style's dash");
 		assert_eq!(core.outbox.len(), 1, "one step");
 		assert!(core.overlay.previews.is_empty());
 	}

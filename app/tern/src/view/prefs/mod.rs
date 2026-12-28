@@ -27,7 +27,8 @@
 //! snapping text to pixels, reduce motion, interface style;
 //! [`appearance`]), Terminal (native program surfaces, the native prompt,
 //! its style and shape pickers with rendered samples ([`prompt`]) and its
-//! segment designer ([`segments`]), the built-in profile), Lenses (a
+//! segment designer ([`segments`]), the built-in profile), Canvas (defaults
+//! for new canvases; [`canvas`]), Lenses (a
 //! switch per built-in command lens; [`lenses`]),
 //! Databases (the SQLite block's preferences;
 //! [`databases`]), Notebooks (notebook blocks' kernel, running,
@@ -62,6 +63,7 @@
 
 mod agents;
 mod appearance;
+mod canvas;
 mod carly;
 mod databases;
 pub mod disasm;
@@ -170,6 +172,9 @@ pub enum Page {
 	/// Program surfaces and the built-in profile.
 	#[op("terminal")]
 	Terminal,
+	/// Appearance and tools for new canvases.
+	#[op("canvas")]
+	Canvas,
 	/// The built-in command lenses, each with a switch.
 	#[op("lenses")]
 	Lenses,
@@ -207,12 +212,13 @@ pub enum Page {
 
 impl Page {
 	/// Every page in nav order.
-	pub const ALL: [Self; 16] = [
+	pub const ALL: [Self; 17] = [
 		Self::General,
 		Self::Agents,
 		Self::Appearance,
 		Self::Files,
 		Self::Terminal,
+		Self::Canvas,
 		Self::Lenses,
 		Self::Databases,
 		Self::Disassembler,
@@ -237,6 +243,7 @@ impl kit::Page for Page {
 			Self::Appearance => stencil_i18n::tr!("prefs.pages.appearance_title"),
 			Self::Files => stencil_i18n::tr!("prefs.files.title"),
 			Self::Terminal => stencil_i18n::tr!("prefs.pages.terminal_title"),
+			Self::Canvas => stencil_canvas::label("chrome.canvas"),
 			Self::Lenses => stencil_i18n::tr!("prefs.pages.lenses_title"),
 			Self::Databases => stencil_i18n::tr!("prefs.pages.databases_title"),
 			Self::Disassembler => tr!("prefs.disasm.title"),
@@ -258,6 +265,7 @@ impl kit::Page for Page {
 			Self::Appearance => Icon::Sun,
 			Self::Files => Icon::File,
 			Self::Terminal => Icon::Terminal,
+			Self::Canvas => Icon::Sketch,
 			Self::Lenses => Icon::Eye,
 			Self::Databases => Icon::Database,
 			Self::Disassembler => Icon::Cpu,
@@ -279,6 +287,7 @@ impl kit::Page for Page {
 			Self::Appearance => stencil_i18n::tr!("prefs.pages.appearance_headline"),
 			Self::Files => stencil_i18n::tr!("prefs.files.headline"),
 			Self::Terminal => stencil_i18n::tr!("prefs.pages.terminal_headline"),
+			Self::Canvas => tr!("prefs.canvas.headline"),
 			Self::Lenses => stencil_i18n::tr!("prefs.pages.lenses_headline"),
 			Self::Databases => stencil_i18n::tr!("prefs.pages.databases_headline"),
 			Self::Disassembler => tr!("prefs.disasm.title"),
@@ -307,6 +316,7 @@ impl kit::Page for Page {
 			Self::Terminal => {
 				stencil_i18n::tr!("prefs.pages.terminal_lead")
 			},
+			Self::Canvas => tr!("prefs.canvas.lead"),
 			Self::Lenses => {
 				stencil_i18n::tr!("prefs.pages.lenses_lead")
 			},
@@ -727,6 +737,7 @@ fn discrete(settings: &Settings) -> Settings {
 		sqlite: databases::discrete(&settings.sqlite),
 		disasm: disasm::discrete(&settings.disasm),
 		notebook: notebooks::discrete(&settings.notebook),
+		canvas: canvas::discrete(settings.canvas),
 		carly: carly::discrete(&settings.carly),
 		agents: agents::discrete(&settings.agents),
 		#[cfg(desktop)]
@@ -997,6 +1008,7 @@ impl PrefsModel for TernPrefsModel {
 			Page::Appearance => appearance::build(doc, prefs, self),
 			Page::Files => files::build(doc, prefs, self),
 			Page::Terminal => pages::terminal(doc, prefs, self),
+			Page::Canvas => canvas::build(doc, prefs, self),
 			Page::Lenses => lenses::build(doc, prefs, self),
 			Page::Databases => databases::build(doc, prefs, self),
 			Page::Disassembler => disasm::build(doc, prefs, self),

@@ -2,7 +2,8 @@
 //! and style edits applied to shapes.
 
 use super::{
-	Core, DEFAULT_FILL, EraseMode, Has, Inspect, Measure, Style, StyleEdit, Tool, edit, note,
+	Core, DEFAULT_FILL, EraseMode, Has, InkAppearance, Inspect, Measure, Style, StyleEdit, Tool,
+	edit, note,
 };
 use crate::{
 	ink::{self, Brush},
@@ -15,24 +16,57 @@ use crate::{
 impl Default for Style {
 	fn default() -> Self {
 		Self {
-			color:       Color::Swatch(Swatch::INK),
-			fill:        None,
-			fill_style:  FillStyle::Solid,
-			width:       2.0,
-			dash:        Dash::Solid,
-			opacity:     1.0,
-			text:        TextStyle::default(),
-			ink:         4.0,
-			brush:       Brush::Pen,
-			highlighter: 8.0,
-			marker:      Color::Swatch(Swatch::YELLOW),
-			note:        Color::Swatch(Swatch::YELLOW),
-			note_size:   24.0,
-			heads:       Heads { start: Head::None, end: Head::Open, size: None },
-			route:       Route::Straight,
-			spline:      false,
-			eraser:      24.0,
-			erase:       EraseMode::Object,
+			color:          Color::Swatch(Swatch::INK),
+			fill:           None,
+			fill_style:     FillStyle::Solid,
+			width:          2.0,
+			dash:           Dash::Solid,
+			opacity:        1.0,
+			text:           TextStyle::default(),
+			ink_appearance: None,
+			ink:            4.0,
+			brush:          Brush::Pen,
+			highlighter:    8.0,
+			marker:         Color::Swatch(Swatch::YELLOW),
+			note:           Color::Swatch(Swatch::YELLOW),
+			note_size:      24.0,
+			heads:          Heads { start: Head::None, end: Head::Open, size: None },
+			route:          Route::Straight,
+			spline:         false,
+			eraser:         24.0,
+			erase:          EraseMode::Object,
+		}
+	}
+}
+
+impl Style {
+	/// The pen's color, falling back to the shared stroke color.
+	#[must_use]
+	pub const fn pen_color(&self) -> Color {
+		self.ink_appearance().color
+	}
+
+	/// Paint used for new strokes, retaining the shared style when not
+	/// overridden.
+	#[must_use]
+	pub const fn ink_appearance(&self) -> InkAppearance {
+		match self.ink_appearance {
+			Some(paint) => paint,
+			None => InkAppearance {
+				color:      self.color,
+				fill:       self.fill,
+				fill_style: self.fill_style,
+				opacity:    self.opacity,
+			},
+		}
+	}
+
+	/// Opacity used when creating the given kind.
+	pub(super) const fn opacity_for(&self, kind: &Kind) -> f32 {
+		if matches!(kind, Kind::Ink(_)) {
+			self.ink_appearance().opacity
+		} else {
+			self.opacity
 		}
 	}
 }
@@ -226,19 +260,25 @@ pub fn inspect(core: &Core, tool: Tool) -> Inspect {
 		},
 	};
 	let note = tool == Tool::Geo(Form::Note);
+	let (fill, fill_style, opacity) = match tool {
+		Tool::Draw | Tool::Highlight => {
+			let ink = s.ink_appearance();
+			(ink.fill, ink.fill_style, ink.opacity)
+		},
+		_ => (s.fill, s.fill_style, s.opacity),
+	};
 	Inspect {
-		color: Some(if tool == Tool::Highlight {
-			s.marker
-		} else if note {
-			s.note
-		} else {
-			s.color
+		color: Some(match tool {
+			Tool::Draw => s.pen_color(),
+			Tool::Highlight => s.marker,
+			Tool::Geo(Form::Note) => s.note,
+			_ => s.color,
 		}),
-		fill: Some(s.fill),
-		fill_style: Some(s.fill.map(|_| s.fill_style)),
+		fill: Some(fill),
+		fill_style: Some(fill.map(|_| fill_style)),
 		width: Some(s.width),
 		dash: Some(s.dash),
-		opacity: Some(s.opacity),
+		opacity: Some(opacity),
 		size: Some(if note { s.note_size } else { s.text.size }),
 		align: Some(s.text.align),
 		valign: Some(s.text.valign),
@@ -279,13 +319,7 @@ pub const fn remember(style: &mut Style, edit: StyleEdit, pen: Pen) {
 			Pen::Highlighter => style.marker = c,
 		},
 		StyleEdit::Fill(f) => style.fill = f,
-		StyleEdit::FillStyle(None) => style.fill = None,
-		StyleEdit::FillStyle(Some(f)) => {
-			style.fill_style = f;
-			if style.fill.is_none() {
-				style.fill = Some(DEFAULT_FILL);
-			}
-		},
+		StyleEdit::FillStyle(f) => set_fill_style(&mut style.fill, &mut style.fill_style, f),
 		StyleEdit::Width(w) => style.width = w.clamp(0.5, 32.0),
 		StyleEdit::Dash(d) => style.dash = d,
 		StyleEdit::Opacity(o) => style.opacity = o.clamp(0.0, 1.0),
@@ -308,6 +342,31 @@ pub const fn remember(style: &mut Style, edit: StyleEdit, pen: Pen) {
 		StyleEdit::EraseMode(m) => style.erase = m,
 		StyleEdit::Form(_) => {},
 	}
+}
+
+const fn set_fill_style(color: &mut Option<Color>, style: &mut FillStyle, next: Option<FillStyle>) {
+	if let Some(next) = next {
+		*style = next;
+		if color.is_none() {
+			*color = Some(DEFAULT_FILL);
+		}
+	} else {
+		*color = None;
+	}
+}
+
+fn remember_ink(style: &mut Style, edit: StyleEdit, pen: Pen) -> bool {
+	let Some(ink) = &mut style.ink_appearance else {
+		return false;
+	};
+	match edit {
+		StyleEdit::Color(c) if pen == Pen::Ink => ink.color = c,
+		StyleEdit::Fill(f) => ink.fill = f,
+		StyleEdit::FillStyle(f) => set_fill_style(&mut ink.fill, &mut ink.fill_style, f),
+		StyleEdit::Opacity(o) => ink.opacity = o.clamp(0.0, 1.0),
+		_ => return false,
+	}
+	true
 }
 
 /// `shape` with `edit` applied where it has the field; `None` when it has
@@ -444,9 +503,17 @@ pub fn set(core: &mut Core, tool: Tool, edit: StyleEdit, mut measure: Option<&mu
 			.iter()
 			.all(|&id| core.doc.shape(id).is_some_and(note::is_note))
 	};
+	let ink = core.style.ink_appearance.is_some()
+		&& if leaves.is_empty() {
+			matches!(tool, Tool::Draw | Tool::Highlight)
+		} else {
+			leaves
+				.iter()
+				.all(|&id| matches!(core.doc.shape(id).map(|s| &s.kind), Some(Kind::Ink(_))))
+		};
 	if notes {
 		remember_note(&mut core.style, edit, pen);
-	} else {
+	} else if !ink || !remember_ink(&mut core.style, edit, pen) {
 		remember(&mut core.style, edit, pen);
 	}
 	let look = core.doc.meta().look;
