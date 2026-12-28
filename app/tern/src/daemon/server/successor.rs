@@ -1065,6 +1065,34 @@ mod tests {
 		assert_eq!(unsafe { guarded_close_np(guarded, &raw const guard) }, 0);
 	}
 
+	/// One descriptor field past [`MOST_FDS`] is refused before the peer
+	/// hears anything.
+	#[test]
+	fn too_many_descriptors_are_refused_before_the_header() {
+		let (old, new) = UnixStream::pair().expect("socket pair");
+		// Nothing reads while `offer` runs: a send that gets past the guard
+		// must fail rather than block.
+		old.set_write_timeout(Some(STEP)).expect("timeout");
+		let (_reader, writer) = std::io::pipe().expect("pipe");
+		let fd = writer.as_raw_fd();
+		let mut packed = Packed { handoff: handoff(fd, fd, fd, fd), children: Vec::new() };
+		let extra = MOST_FDS as usize + 1 - packed.handoff.descriptors().count();
+		let pane = packed.handoff.panes[0].clone();
+		packed
+			.handoff
+			.panes
+			.extend(std::iter::repeat_n(pane, extra));
+		assert_eq!(packed.handoff.descriptors().count(), MOST_FDS as usize + 1);
+
+		let error = offer(&old, &mut packed).expect_err("too many");
+
+		assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+		drop(old);
+		let mut got = Vec::new();
+		(&new).read_to_end(&mut got).expect("reads");
+		assert!(got.is_empty(), "the peer received {} bytes", got.len());
+	}
+
 	/// An old daemon that never says go (it failed, or left) leaves the
 	/// successor without the socket, which the old daemon keeps serving.
 	#[test]
